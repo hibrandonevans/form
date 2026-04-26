@@ -27,15 +27,20 @@ jobs:
         with:
           fetch-depth: 0
       - name: Setup Tools
-        uses: tanstack/config/.github/setup@main
+        uses: TanStack/config/.github/setup@main
       - name: Run Tests
         run: pnpm run test:ci
       - name: Run Changesets (version or publish)
+        id: changesets
         uses: changesets/action@v1.5.3
         with:
           version: pnpm run changeset:version
           publish: pnpm run changeset:publish
           commit: 'ci: Version Packages'
           title: 'ci: Version Packages'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Comment on Release
+        if: steps.changesets.outputs.published == 'true'
+        uses: TanStack/config/.github/release-comment@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          published-packages: ${{ steps.changesets.outputs.publishedPackages }}
