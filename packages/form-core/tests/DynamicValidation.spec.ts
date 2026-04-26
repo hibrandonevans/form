@@ -233,4 +233,108 @@ describe('custom validation', () => {
 
     expect(field.state.meta.errorMap.onDynamic).toBe(undefined)
   })
+
+  it('custom field-level dynamic validation should receive fieldName on blur', async () => {
+    const fieldNameCapture: string[] = []
+
+    const form = new FormApi({
+      defaultValues: {
+        name: '',
+      },
+      validationLogic: revalidateLogic({
+        mode: 'blur',
+      }),
+    })
+
+    form.mount()
+
+    const field = new FieldApi({
+      form,
+      name: 'name',
+      validators: {
+        onDynamic: ({ fieldApi }) => {
+          fieldNameCapture.push(fieldApi.name as string)
+          return undefined
+        },
+      },
+    })
+
+    field.mount()
+
+    expect(fieldNameCapture).toEqual([])
+
+    field.setValue('John')
+    expect(fieldNameCapture).toEqual([])
+
+    field.handleBlur()
+    expect(fieldNameCapture).toEqual(['name'])
+  })
+
+  it('custom field-level dynamic validation should receive fieldName on submit', async () => {
+    const fieldNameCapture: string[] = []
+
+    const form = new FormApi({
+      defaultValues: {
+        name: '',
+      },
+      validationLogic: revalidateLogic(),
+    })
+
+    form.mount()
+
+    const field = new FieldApi({
+      form,
+      name: 'name',
+      validators: {
+        onDynamic: ({ fieldApi }) => {
+          fieldNameCapture.push(fieldApi.name as string)
+          return undefined
+        },
+      },
+    })
+
+    field.mount()
+
+    expect(fieldNameCapture).toEqual([])
+
+    field.setValue('John')
+    expect(fieldNameCapture).toEqual([])
+
+    await form.handleSubmit()
+    expect(fieldNameCapture).toEqual(['name'])
+  })
+
+  it('custom async field-level dynamic validation should receive fieldName on submit', async () => {
+    const fieldNameCapture: string[] = []
+
+    const form = new FormApi({
+      defaultValues: {
+        name: '',
+      },
+      validationLogic: revalidateLogic(),
+    })
+
+    form.mount()
+
+    const field = new FieldApi({
+      form,
+      name: 'name',
+      validators: {
+        onDynamicAsync: async ({ fieldApi }) => {
+          fieldNameCapture.push(fieldApi.name as string)
+          return undefined
+        },
+      },
+    })
+
+    field.mount()
+
+    expect(fieldNameCapture).toEqual([])
+
+    field.setValue('John')
+    expect(fieldNameCapture).toEqual([])
+
+    await form.handleSubmit()
+    expect(fieldNameCapture).toEqual(['name'])
+  })
 })
