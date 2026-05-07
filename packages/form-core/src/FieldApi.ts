@@ -1678,6 +1678,7 @@ export class FieldApi<
       form: this.form,
       validationLogic:
         this.form.options.validationLogic || defaultValidationLogic,
+      fieldName: this.name as string,
     })
 
     const linkedFields = this.getLinkedFields(cause)
@@ -1688,6 +1689,7 @@ export class FieldApi<
           form: field.form,
           validationLogic:
             field.form.options.validationLogic || defaultValidationLogic,
+          fieldName: field.name as string,
         })
         fieldValidates.forEach((validate) => {
           ;(validate as any).field = field
@@ -1814,6 +1816,7 @@ export class FieldApi<
       form: this.form,
       validationLogic:
         this.form.options.validationLogic || defaultValidationLogic,
+      fieldName: this.name as string,
     })
 
     // Get the field-specific error messages that are coming from the form's validator
@@ -1827,6 +1830,7 @@ export class FieldApi<
           form: field.form,
           validationLogic:
             field.form.options.validationLogic || defaultValidationLogic,
+          fieldName: field.name as string,
         })
         fieldValidates.forEach((validate) => {
           ;(validate as any).field = field

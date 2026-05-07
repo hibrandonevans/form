@@ -197,6 +197,86 @@ describe('custom validation', () => {
     expect(field.state.meta.errorMap.onDynamic).toBe(undefined)
   })
 
+  it('should pass fieldName to custom validation logic for sync field validators', async () => {
+    const receivedFieldNames: (string | undefined)[] = []
+
+    const trackingValidationLogic = (props: any) => {
+      receivedFieldNames.push(props.event.fieldName)
+      return defaultValidationLogic(props)
+    }
+
+    const form = new FormApi({
+      defaultValues: {
+        firstName: '',
+        lastName: '',
+      },
+      validationLogic: trackingValidationLogic,
+    })
+
+    form.mount()
+
+    const firstNameField = new FieldApi({
+      form,
+      name: 'firstName',
+      validators: {
+        onBlur: ({ value }) => (value.length < 2 ? 'Too short' : undefined),
+      },
+    })
+
+    const lastNameField = new FieldApi({
+      form,
+      name: 'lastName',
+      validators: {
+        onBlur: ({ value }) => (value.length < 2 ? 'Too short' : undefined),
+      },
+    })
+
+    firstNameField.mount()
+    lastNameField.mount()
+
+    firstNameField.handleBlur()
+    lastNameField.handleBlur()
+
+    expect(receivedFieldNames).toContain('firstName')
+    expect(receivedFieldNames).toContain('lastName')
+  })
+
+  it('should pass fieldName to custom validation logic for async field validators', async () => {
+    const receivedFieldNames: (string | undefined)[] = []
+
+    const trackingValidationLogic = (props: any) => {
+      receivedFieldNames.push(props.event.fieldName)
+      return defaultValidationLogic(props)
+    }
+
+    const form = new FormApi({
+      defaultValues: {
+        email: '',
+      },
+      validationLogic: trackingValidationLogic,
+    })
+
+    form.mount()
+
+    const emailField = new FieldApi({
+      form,
+      name: 'email',
+      validators: {
+        onBlurAsync: async ({ value }) =>
+          value.includes('@') ? undefined : 'Invalid email',
+      },
+    })
+
+    emailField.mount()
+
+    await emailField.validate('blur')
+
+    const asyncFieldNames = receivedFieldNames.filter(
+      (name) => name !== undefined,
+    )
+    expect(asyncFieldNames).toContain('email')
+  })
+
   it('rhf validation should work for fields as well', async () => {
     const form = new FormApi({
       defaultValues: {
